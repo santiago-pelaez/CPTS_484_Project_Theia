@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>THEIA – Indoor Navigation Prototype</title>
+    <style>
+      :root {
+        --bg: #eceae4;
+        --sf: #fff;
+        --tx: #14181f;
+        --mu: #5b6472;
+        --ac: #0b57d0;
+        --on: #fff;
+        --bd: #cfd3da;
+        --ok: #16794a;
+        --wr: #b3261e;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0d0f13;
+          --sf: #1a1d23;
+          --tx: #f1f2f4;
+          --mu: #a0a8b5;
+          --ac: #8ab4f8;
+          --on: #0a1a33;
+          --bd: #343944;
+          --ok: #6dd39c;
+          --wr: #ff8a80;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0d0f13;
+        --sf: #1a1d23;
+        --tx: #f1f2f4;
+        --mu: #a0a8b5;
+        --ac: #8ab4f8;
+        --on: #0a1a33;
+        --bd: #343944;
+        --ok: #6dd39c;
+        --wr: #ff8a80;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          16px/1.4 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px;
+        gap: 8px;
+      }
+      .phone {
+        position: relative;
+        width: min(390px, 100%);
+        height: min(740px, calc(100dvh - 70px));
+        min-height: 520px;
+        background: var(--sf);
+        border: 2px solid var(--bd);
+        border-radius: 28px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--bd);
+      }
+      header b {
+        letter-spacing: 0.12em;
+      }
+      header span {
+        color: var(--mu);
+        font-size: 14px;
+      }
+      #screen {
+        flex: 1;
+        overflow: auto;
+        padding: 12px 16px;
+      }
+      h2 {
+        margin: 0.2rem 0 0.6rem;
+        font-size: 20px;
+      }
+      .b {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        margin: 6px 0;
+        border-radius: 12px;
+        border: 2px solid var(--bd);
+        background: var(--sf);
+        color: var(--tx);
+        font: inherit;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+      }
+      .b.p {
+        background: var(--ac);
+        color: var(--on);
+        border-color: var(--ac);
+      }
+      .b.w {
+        border-color: var(--wr);
+        color: var(--wr);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .mu {
+        color: var(--mu);
+        font-size: 14px;
+      }
+      svg {
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+      }
+      #log {
+        height: 110px;
+        overflow: auto;
+        border-top: 1px solid var(--bd);
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+      #log div {
+        margin: 2px 0;
+      }
+      .app {
+        color: var(--ac);
+      }
+      .you {
+        color: var(--mu);
+      }
+      .bar {
+        display: flex;
+        gap: 6px;
+        padding: 10px;
+        border-top: 1px solid var(--bd);
+      }
+      .bar input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px;
+        border-radius: 12px;
+        border: 2px solid var(--bd);
+        background: var(--sf);
+        color: var(--tx);
+        font: inherit;
+      }
+      .bar button {
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 2px solid var(--ac);
+        background: var(--ac);
+        color: var(--on);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .dev {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+        font-size: 13px;
+      }
+      .dev button {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        color: var(--tx);
+        cursor: pointer;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .grid .b {
+        margin: 0;
+        text-align: center;
+        padding: 10px;
+      }
+      .card {
+        border: 2px solid var(--ac);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 8px 0;
+      }
+      .card.w {
+        border-color: var(--wr);
+      }
+      .card big {
+        display: block;
+        font-size: 20px;
+        font-weight: 700;
+        margin: 4px 0;
+      }
+      .b[disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      #ov {
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--wr) 92%, #000);
+        color: #fff;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        padding: 24px;
+        gap: 10px;
+        z-index: 5;
+        text-align: center;
+      }
+      #ov .b {
+        text-align: center;
+        background: #fff;
+        color: #111;
+        border-color: #fff;
+      }
+      #ov h2 {
+        font-size: 26px;
+      }
+      .hb {
+        all: unset;
+        cursor: pointer;
+        color: var(--mu);
+        font-size: 13px;
+        margin-left: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <header>
+        <b>THEIA</b>
+        <span id="sn">Main menu</span>
+        <span>
+          <button class="hb" id="mic" onclick="toggleMic()">🎤 …</button>
+          <button class="hb" id="snd" onclick="toggleSound()">🔊 On</button>
+        </span>
+      </header>
+      <div id="screen"></div>
+      <div id="log" aria-live="polite"></div>
+      <div class="bar">
+        <input id="in" placeholder="Say or type a command…" onkeydown="if (event.key === 'Enter') send();" />
+        <button onclick="send()">Send</button>
+      </div>
+      <div id="ov"></div>
+    </div>
+    <div class="dev">
+      <span class="mu">Test tools:</span>
+      <button onclick="simObstacle()">Simulate obstacle</button>
+      <button onclick="simCollision()">Simulate collision</button>
+    </div>
+    <script>
+      /*
+       * THEIA - indoor navigation prototype for blind and low-vision users.
+       *
+       * How it works:   voice / typed text / on-screen button
+       *                   -> handleCommand()  (tries each transcript alternative)
+       *                   -> interpretCommand()  (keyword matching, changes app state)
+       *                   -> render()  (redraws the current screen)
+       *
+       * Sections:  1 building model   2 app state     3 speech output   4 speech input
+       *            5 helpers          6 command interpreter            7 options screen
+       *            8 navigation + collision alert      9 rendering     10 start-up
+       *
+       * To plug in real data, replace the building model in section 1.
+       */
+      // =====================================================================
+      // 1. BUILDING MODEL
+      // Nodes are rooms/junctions; edges are walkable links. Swap in real map data here.
+      // =====================================================================
+      const NODES = {},
+        EDGES = {},
+        NEIGHBORS = {};
+      [
+        ["r101", 1, 60, 30, "Room 101"],
+        ["r102", 1, 140, 30, "Room 102"],
+        ["r103", 1, 220, 30, "Room 103"],
+        ["h1", 1, 60, 80, "Corridor"],
+        ["h2", 1, 140, 80, "Corridor"],
+        ["h3", 1, 220, 80, "Corridor"],
+        ["h4", 1, 300, 80, "Corridor"],
+        ["e1", 1, 140, 130, "Elevator"],
+        ["s1", 1, 300, 130, "Stairs"],
+        ["r201", 2, 300, 30, "Room 201"],
+        ["r202", 2, 140, 30, "Room 202"],
+        ["r203", 2, 220, 30, "Room 203"],
+        ["k1", 2, 60, 80, "Corridor"],
+        ["k2", 2, 140, 80, "Corridor"],
+        ["k3", 2, 220, 80, "Corridor"],
+        ["k4", 2, 300, 80, "Corridor"],
+        ["e2", 2, 140, 130, "Elevator"],
+        ["s2", 2, 300, 130, "Stairs"],
+      ].forEach(([id, fl, x, y, name]) => {
+        NODES[id] = { id, fl, x, y, name };
+        NEIGHBORS[id] = [];
+      });
+      [
+        ["r101", "h1"],
+        ["r102", "h2"],
+        ["r103", "h3"],
+        ["h1", "h2"],
+        ["h2", "h3"],
+        ["h3", "h4"],
+        ["h2", "e1"],
+        ["h4", "s1"],
+        ["r201", "k4"],
+        ["r202", "k2"],
+        ["r203", "k3"],
+        ["k1", "k2"],
+        ["k2", "k3"],
+        ["k3", "k4"],
+        ["k2", "e2"],
+        ["k4", "s2"],
+        ["s1", "s2", "stairs"],
+        ["e1", "e2", "lift"],
+      ].forEach(([a, b, type = "walk"]) => {
+        const A = NODES[a],
+          B = NODES[b];
+        const t = type == "stairs" ? 1.5 : type == "lift" ? 3 : Math.hypot(A.x - B.x, A.y - B.y) * 0.02;
+        EDGES[a + "|" + b] = EDGES[b + "|" + a] = { t, type };
+        NEIGHBORS[a].push(b);
+        NEIGHBORS[b].push(a);
+      });
+      const ROOMS = Object.values(NODES).filter((n) => n.id[0] == "r");
+
+      /** Dijkstra shortest path from node s to node g. `cost(edge)` decides what "short" means. */
+      function shortestPath(s, g, cost) {
+        const d = {},
+          pr = {},
+          q = new Set(Object.keys(NODES));
+        Object.keys(NODES).forEach((k) => (d[k] = 1e9));
+        d[s] = 0;
+        while (q.size) {
+          let u = null;
+          q.forEach((k) => {
+            if (u === null || d[k] < d[u]) u = k;
+          });
+          q.delete(u);
+          if (u == g) break;
+          NEIGHBORS[u].forEach((v) => {
+            const c = d[u] + cost(EDGES[u + "|" + v]);
+            if (c < d[v]) {
+              d[v] = c;
+              pr[v] = u;
+            }
+          });
+        }
+        const p = [g];
+        while (p[0] != s) p.unshift(pr[p[0]]);
+        return p;
+      }
+      const pathMinutes = (p) => p.slice(1).reduce((s, v, i) => s + EDGES[p[i] + "|" + v].t, 0);
+
+      /** Offer a fastest route and (if different) a most-comfortable route that avoids stairs. */
+      function planRoutes(a, b) {
+        const f = shortestPath(a, b, (e) => e.t),
+          c = shortestPath(a, b, (e) => e.t + (e.type == "stairs" ? 20 : 0));
+        const mk = (n, p) => ({ name: n, path: p, min: Math.max(1, Math.round(pathMinutes(p))) });
+        return f.join() == c.join() ? [mk("fastest", f)] : [mk("fastest", f), mk("most comfortable", c)];
+      }
+      // =====================================================================
+      // 2. APP STATE
+      // =====================================================================
+      let screen = "menu"; // 'menu' | 'nav' | 'saved' | 'options'
+      let currentNode = "r101"; // node id where the user is standing
+      let sound = true; // text-to-speech on/off
+      let pending = null; // yes/no question we are waiting on: {t:'save'|'rsave'|'help'}
+      let screenBeforeOptions = "menu"; // screen to return to after leaving Options
+      let collisionAlert = null; // collision alert: null | {s:'ask', left:seconds} | {s:'sent'}
+      let collisionTimer = 0; // countdown interval for the collision alert
+      let settings = { contacts: ["911"], interval: 20, volume: 70, lang: "English" }; // saved settings
+      let settingsDraft = null; // working copy edited on the Options screen
+      let saved = []; // saved routes: [{from, to, path}]
+      let trip = {
+        // the current navigation session
+        mode: "idle", // 'idle' | 'choose' (picking a route) | 'active' | 'arrived'
+        routes: [], // route options offered to the user
+        route: null, // route being followed: {name, path, min}
+        i: 0, // index in route.path of the step being walked
+        pos: "r101", // node the user is currently at
+        text: "", // current spoken instruction
+        obs: false, // true while an obstacle must be cleared
+        obsAt: -1, // step index where the demo obstacle appears
+        timer: 0, // reminder timer
+      };
+      // =====================================================================
+      // 3. SPEECH OUTPUT (text-to-speech)
+      // =====================================================================
+      const log = [];
+      let speaking = 0,
+        lastEnd = 0;
+      function logLine(w, t) {
+        log.push({ w, t });
+        const el = document.getElementById("log");
+        el.innerHTML = "";
+        log.slice(-30).forEach((l) => {
+          const d = document.createElement("div");
+          d.className = l.w;
+          d.textContent = (l.w == "you" ? "You: " : "THEIA: ") + l.t;
+          el.appendChild(d);
+        });
+        el.scrollTop = 1e9;
+      }
+      const recentSpeech = [];
+
+      /** Speak text aloud (if sound is on) and show it in the caption log. */
+      function say(t) {
+        logLine("app", t);
+        if (sound) {
+          recentSpeech.push({
+            at: Date.now(),
+            w: t
+              .toLowerCase()
+              .replace(/[^a-z0-9 ]/g, "")
+              .split(" ")
+              .filter(Boolean),
+          });
+          if (recentSpeech.length > 12) recentSpeech.shift();
+          try {
+            const u = new SpeechSynthesisUtterance(t);
+            u.volume = settings.volume / 100;
+            u.onstart = () => speaking++;
+            u.onend = u.onerror = () => {
+              speaking = Math.max(0, speaking - 1);
+              lastEnd = Date.now();
+            };
+            speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+        return true;
+      }
+      // ignore recognized text that is just the app's own voice coming back through the mic
+
+      /** True if recognized text is just THEIA\u2019s own voice coming back through the mic. */
+      function isEcho(tr) {
+        const now = Date.now();
+        if (!speaking && now - lastEnd > 1500) return false;
+        const w = tr
+          .toLowerCase()
+          .replace(/[^a-z0-9 ]/g, "")
+          .split(" ")
+          .filter(Boolean);
+        if (w.length <= 3) return false;
+        const set = new Set(recentSpeech.filter((r) => now - r.at < 30000).flatMap((r) => r.w));
+        return w.filter((x) => set.has(x)).length / w.length >= 0.8;
+      }
+      function toggleSound() {
+        sound = !sound;
+        document.getElementById("snd").textContent = sound ? "🔊 On" : "🔇 Off";
+        if (!sound)
+          try {
+            speechSynthesis.cancel();
+          } catch (e) {}
+      }
+      // =====================================================================
+      // 4. SPEECH INPUT (continuous listening)
+      // =====================================================================
+      let micWanted = true,
+        listening = false,
+        recognizer = null,
+        started = false;
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function setMic() {
+        const b = document.getElementById("mic");
+        b.textContent = !SpeechRecognitionAPI
+          ? "🎤 Unsupported"
+          : listening
+            ? "🎤 Listening"
+            : micWanted
+              ? "🎤 Tap to enable"
+              : "🎤 Off";
+      }
+
+      /** Start continuous speech recognition (restarts itself when the browser stops it). */
+      function startListen() {
+        if (!SpeechRecognitionAPI || recognizer) return setMic();
+        try {
+          recognizer = new SpeechRecognitionAPI();
+          recognizer.lang = "en-US";
+          recognizer.continuous = true;
+          recognizer.interimResults = false;
+          recognizer.maxAlternatives = 3;
+          recognizer.onstart = () => {
+            listening = true;
+            setMic();
+          };
+          recognizer.onresult = (e) => {
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+              const r = e.results[i];
+              if (!r.isFinal) continue;
+              const alts = Array.from(r).map((a) => a.transcript);
+              if (isEcho(alts[0])) continue;
+              handleCommand(alts[0], alts.slice(1));
+            }
+          };
+          recognizer.onerror = (e) => {
+            if (e.error == "not-allowed" || e.error == "service-not-allowed") {
+              micWanted = false;
+              logLine(
+                "app",
+                "Microphone is blocked. Allow microphone access for this page, or type commands below.",
+              );
+            }
+          };
+          recognizer.onend = () => {
+            listening = false;
+            setMic();
+            if (micWanted)
+              setTimeout(() => {
+                try {
+                  recognizer.start();
+                } catch (e) {}
+              }, 300);
+          };
+          recognizer.start();
+        } catch (e) {
+          recognizer = null;
+          setMic();
+        }
+      }
+      function toggleMic() {
+        if (!SpeechRecognitionAPI)
+          return logLine(
+            "app",
+            "Speech recognition is not supported in this browser. Try Chrome or Edge, or type commands.",
+          );
+        micWanted = !micWanted;
+        if (micWanted) {
+          if (recognizer)
+            try {
+              recognizer.start();
+            } catch (e) {}
+          else startListen();
+        } else if (recognizer)
+          try {
+            recognizer.stop();
+          } catch (e) {}
+        setMic();
+      }
+      function boot() {
+        if (started) return;
+        started = true;
+        say(
+          "Welcome to THEIA. You are in " +
+            NODES[currentNode].name +
+            ". Say start navigation, create a route to a room, list rooms, saved routes, or options.",
+        );
+        if (micWanted) startListen();
+        setMic();
+      }
+      ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, boot, { once: true }));
+      function send() {
+        const i = document.getElementById("in");
+        handleCommand(i.value);
+        i.value = "";
+      }
+      // =====================================================================
+      // 5. SMALL HELPERS
+      // =====================================================================
+      const UNIT_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 },
+        TENS_WORDS = {
+          ten: 10,
+          twenty: 20,
+          thirty: 30,
+          forty: 40,
+          fifty: 50,
+          sixty: 60,
+          seventy: 70,
+          eighty: 80,
+          ninety: 90,
+        };
+      const parseNumber = (s) => {
+        s = s || "";
+        let m = s.match(/\d+/);
+        if (m) return +m[0];
+        m = s.match(
+          /\b(ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](one|two|three|four|five|six|seven|eight|nine))?\b/,
+        );
+        if (m) return TENS_WORDS[m[1]] + (m[2] ? UNIT_WORDS[m[2]] : 0);
+        m = s.match(/\b(one|two|three|four|five|six|seven|eight|nine)\b/);
+        return m ? UNIT_WORDS[m[1]] : undefined;
+      };
+      const capitalize = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+      const roomName = (id) => NODES[id].name;
+      const roomList = () =>
+        ROOMS.filter((r) => r.id != currentNode)
+          .map((r) => r.name + " on floor " + r.fl)
+          .join(", ");
+      function showScreen(s) {
+        screen = s;
+        render();
+      }
+      // =====================================================================
+      // 6. VOICE COMMAND INTERPRETER
+      // Text is cleaned up, then matched by keywords so exact phrasing is not required.
+      // =====================================================================
+      const DIGIT_WORDS = "zero|oh|one|two|three|four|five|six|seven|eight|nine",
+        DIGIT_VALUE = {
+          zero: 0,
+          oh: 0,
+          one: 1,
+          two: 2,
+          three: 3,
+          four: 4,
+          five: 5,
+          six: 6,
+          seven: 7,
+          eight: 8,
+          nine: 9,
+        };
+
+      /** Normalize recognized speech: lowercase, strip punctuation, turn spoken numbers ("two oh one") into digits. */
+      function normalizeSpeech(raw) {
+        let t = raw
+          .toLowerCase()
+          .replace(/[.,!?'"]/g, " ")
+          .replace(/#/g, " number ")
+          .replace(/\s+/g, " ")
+          .trim();
+        t = t.replace(
+          new RegExp("\\b(" + DIGIT_WORDS + ")\\s+hundred(?:\\s+and)?(?:\\s+(" + DIGIT_WORDS + "))?\\b", "g"),
+          (m, x, y) => "" + DIGIT_VALUE[x] + "0" + (y ? DIGIT_VALUE[y] : 0),
+        );
+        t = t.replace(
+          /\b(?:to|too)\s+(?:oh|zero)\s+(oh|zero|one|two|three|four|five|six|seven|eight|nine)\b/g,
+          (m, y) => "20" + DIGIT_VALUE[y],
+        );
+        t = t.replace(
+          new RegExp("\\b(" + DIGIT_WORDS + ")\\s+(" + DIGIT_WORDS + ")\\s+(" + DIGIT_WORDS + ")\\b", "g"),
+          (m, x, y, z) => "" + DIGIT_VALUE[x] + DIGIT_VALUE[y] + DIGIT_VALUE[z],
+        );
+        t = t.replace(/\b(\d)\s+(\d)\s+(\d)\b/g, "$1$2$3");
+        return t.replace(
+          /\b(number|route|option)\s+(one|two|three|four|five)\b/g,
+          (m, x, y) => x + " " + DIGIT_VALUE[y],
+        );
+      }
+      const helpForContext = () =>
+        screen == "options"
+          ? "You can change contacts, interval, volume or language, or say save or go back."
+          : trip.mode == "active"
+            ? "Say done after each step, repeat, how long, where am I, stop, or help."
+            : trip.mode == "choose"
+              ? "Say fastest or comfortable, or name another room."
+              : "Say a room number, list rooms, saved routes, or options.";
+
+      /** Entry point for every command (voice, typed or button). Tries alternative transcripts until one makes sense. */
+      function handleCommand(raw, alts) {
+        raw = (raw || "").trim();
+        if (!raw) return;
+        try {
+          speechSynthesis.cancel();
+        } catch (e) {}
+        speaking = 0;
+        logLine("you", raw);
+        for (const c of [raw, ...(alts || [])]) if (interpretCommand(normalizeSpeech(c)) !== false) return;
+        say("Sorry, I did not catch that. " + helpForContext());
+      }
+
+      /** Match one cleaned command. Returns false if not understood, anything else if handled. */
+      function interpretCommand(t) {
+        let m;
+
+        // A) Collision alert showing: only "okay" or "help" answers are accepted.
+        if (collisionAlert && collisionAlert.s == "ask") {
+          if (/\b(help|no|hurt|not ok|not okay|not fine|ambulance)\b/.test(t)) {
+            sendEmergency();
+            return true;
+          }
+          if (/\b(fine|ok|okay|yes|alright|good)\b/.test(t)) {
+            dismissAL();
+            return say("Glad you are okay. Continuing.");
+          }
+          return say("Please say I am fine, or say help.");
+        }
+
+        // B) A yes/no question is pending (save settings? save route? which contact?).
+        if (pending) {
+          const p = pending,
+            yes = /\b(yes|yeah|yep|sure|ok|okay|save|please)\b/.test(t),
+            no = /\b(no|nope|discard|cancel|skip)\b/.test(t);
+          if (p.t == "save") {
+            if (no) say("Changes discarded.");
+            else if (yes) {
+              settings = { ...settingsDraft, contacts: [...settingsDraft.contacts] };
+              say("Changes saved.");
+            } else return say("Please say save or discard.");
+            pending = null;
+            showScreen(screenBeforeOptions);
+            return true;
+          }
+          if (p.t == "rsave") {
+            if (!yes && !no) return say("Please say yes or no.");
+            if (yes && !no) {
+              saved.push({ from: p.from, to: p.to, path: p.path });
+              say("Route saved.");
+            }
+            pending = null;
+            trip.mode = "idle";
+            showScreen("menu");
+            return say("Main menu.");
+          }
+          if (p.t == "help") {
+            const n = parseNumber(t),
+              c = n ? settings.contacts[n - 1] : settings.contacts.find((x) => t.includes(x.toLowerCase()));
+            if (!c) return say("I did not catch that. Say the contact name or number.");
+            pending = null;
+            return say(
+              "Emergency message sent to " +
+                c +
+                " with your location: " +
+                NODES[trip.pos || currentNode].name +
+                ".",
+            );
+          }
+        }
+
+        // C) Commands that work anywhere: options, list rooms.
+        if (/\b(options?|settings?|preferences?)\b/.test(t) && screen != "options") return openOptions();
+        if (screen == "options") return interpretOptionsCommand(t);
+        if (
+          /\brooms?\b/.test(t) &&
+          !/\d{3}/.test(t) &&
+          (/\b(list|available|which|what|show|tell|all|there)\b/.test(t) || /^rooms?$/.test(t))
+        )
+          return say("Available rooms: " + roomList() + ".");
+
+        // DIGIT_VALUE) While walking a route: step confirmation, obstacle, status questions.
+        if (trip.mode == "active") {
+          if (trip.obs && /\b(avoided|avoid|clear|cleared|passed|past|around|moved|dodged|gone)\b/.test(t))
+            return clearObstacle();
+          if (/\b(stop|cancel|quit|end|abort|exit|back)\b/.test(t)) return stopNavigation();
+          if (/\b(help|lost|emergency|stuck)\b/.test(t)) {
+            pending = { t: "help" };
+            return say(
+              "Which contact should I message? " +
+                settings.contacts.map((c, i) => i + 1 + ", " + c).join(". "),
+            );
+          }
+          if (/\b(how long|how far|eta|remaining|minutes|how much longer)\b/.test(t))
+            return say(
+              "About " + Math.max(1, Math.round(remainingMinutes())) + " minutes to your destination.",
+            );
+          if (/\bwhere\b/.test(t))
+            return say(
+              "You are near " +
+                (NODES[trip.pos].name == "Corridor" ? "the corridor" : NODES[trip.pos].name) +
+                " on floor " +
+                NODES[trip.pos].fl +
+                ".",
+            );
+          if (/\b(repeat|again|say that|what)\b/.test(t)) return say(trip.text);
+          if (
+            /\b(done|next|continue|followed|completed|finished|ok|okay|yes|ready|walked|proceed|got it)\b/.test(
+              t,
+            )
+          )
+            return completeStep();
+        }
+
+        // EDGES) Pull out room numbers (nums = any 3 digits, rooms = valid ones) and a route index like "number 2".
+        const nums = t.match(/\b\d{3}\b/g) || [],
+          rooms = nums.filter((r) => NODES["r" + r]),
+          idx = (t.match(/\b(?:number|route|option)\s+(\d)\b/) || [])[1];
+
+        // F) Delete a saved route.
+        if (/\b(delete|remove|erase)\b/.test(t)) {
+          if (idx) {
+            const i = +idx - 1;
+            if (!saved[i]) return say("No such route.");
+            saved.splice(i, 1);
+            render();
+            return say("Route deleted.");
+          }
+          if (rooms.length >= 2) {
+            const i = saved.findIndex((r) => r.from == "r" + rooms[0] && r.to == "r" + rooms[1]);
+            if (i < 0) return say("No saved route between those rooms.");
+            saved.splice(i, 1);
+            render();
+            return say("Route deleted.");
+          }
+          return say("Say delete route and the route number.");
+        }
+
+        // G) Saved routes: list them, or start one by number or by from/to rooms.
+        if (screen == "saved" || /\bsaved\b/.test(t)) {
+          if (rooms.length >= 2) {
+            const hits = saved.filter((r) => r.from == "r" + rooms[0] && r.to == "r" + rooms[1]);
+            if (!hits.length) return say("No saved route from " + rooms[0] + " to " + rooms[1] + ".");
+            if (hits.length > 1)
+              return say(
+                "There are " + hits.length + " matching routes. Say route number and the list number.",
+              );
+            return startRoute({
+              name: "saved",
+              path: hits[0].path,
+              min: Math.round(pathMinutes(hits[0].path)),
+            });
+          }
+          if (idx && screen == "saved") return useRouteByIndex(+idx);
+          if (screen != "saved" && !rooms.length) {
+            showScreen("saved");
+            return say(
+              saved.length ? "You have " + saved.length + " saved routes." : "You have no saved routes yet.",
+            );
+          }
+        }
+
+        // H) Go back to the main menu.
+        if (/\b(back|return|home|menu|main)\b/.test(t) && !rooms.length) {
+          if (screen == "menu") return say("You are on the main menu.");
+          trip.mode = "idle";
+          showScreen("menu");
+          return say("Main menu.");
+        }
+
+        // I) Choosing between the offered routes (fastest, comfortable, first, second, yes).
+        if (trip.mode == "choose" && !rooms.length) {
+          const R = trip.routes;
+          let r = null;
+          if (/\b(fast|fastest|quick|quickest|quicker|faster|shortest|stairs?)\b/.test(t))
+            r = R.find((x) => x.name == "fastest");
+          else if (/\b(comfort\w*|comfy|easy|easiest|elevator|lift|safe|safest|relaxed)\b/.test(t))
+            r = R.find((x) => x.name != "fastest") || R[0];
+          else if (idx) r = R[idx - 1];
+          else if (/\b(first|1st)\b/.test(t)) r = R[0];
+          else if (/\b(second|2nd)\b/.test(t)) r = R[1];
+          else if (/\b(yes|ok|okay|go|start|sure|use it|that one)\b/.test(t)) r = R[0];
+          if (r) return startRoute(r);
+          if (idx) return say("I only have " + R.length + " route option" + (R.length > 1 ? "s" : "") + ".");
+        }
+
+        // J) Open the Navigation screen.
+        if (
+          (/\bnavigat/.test(t) && !rooms.length && trip.mode != "choose") ||
+          (/\b(start|begin)\b/.test(t) && screen == "menu" && !rooms.length)
+        ) {
+          trip.mode = "idle";
+          showScreen("nav");
+          return say("Navigation. Available rooms: " + roomList() + ". Say a room number.");
+        }
+
+        // K) A room number was said but it does not exist.
+        if (nums.length && !rooms.length)
+          return say("I could not find room " + nums[0] + ". Available rooms: " + roomList() + ".");
+
+        // L) A room was named: build routes to it (optionally from another room).
+        if (rooms.length) {
+          if (trip.mode == "active") stopNavigation(true);
+          const mf = t.match(/from (?:room )?(\d{3})/),
+            mt = t.match(/to (?:room )?(\d{3})/);
+          let to = mt && mt[1],
+            from = mf && mf[1];
+          if (!to) to = rooms.length > 1 && !from ? rooms[1] : rooms.find((r) => r != from);
+          if (!from && rooms.length > 1) from = rooms.find((r) => r != to);
+          if (!NODES["r" + to] || (from && !NODES["r" + from]))
+            return say("I could not find that room. Available rooms: " + roomList() + ".");
+          const f = from ? "r" + from : currentNode,
+            g = "r" + to;
+          if (f == g) return say("You are already there.");
+          trip.routes = planRoutes(f, g);
+          trip.mode = "choose";
+          trip.route = null;
+          showScreen("nav");
+          return say(
+            trip.routes.map((r) => "The " + r.name + " route will take " + r.min + " minutes").join("; ") +
+              ". Which would you like?",
+          );
+        }
+        return false;
+      }
+      function useRouteByIndex(n) {
+        if (screen == "saved") {
+          const r = saved[n - 1];
+          return r
+            ? startRoute({ name: "saved", path: r.path, min: Math.round(pathMinutes(r.path)) })
+            : say("No such route.");
+        }
+        const r = trip.routes[n - 1];
+        return r ? startRoute(r) : say("No such route.");
+      }
+      // =====================================================================
+      // 7. OPTIONS SCREEN
+      // =====================================================================
+      function openOptions() {
+        if (trip.mode == "active") stopNavigation(true);
+        screenBeforeOptions = screen;
+        settingsDraft = { ...settings, contacts: [...settings.contacts] };
+        showScreen("options");
+        say(
+          "Options. Emergency contacts: " +
+            settingsDraft.contacts.join(", ") +
+            ". Instruction interval: " +
+            settingsDraft.interval +
+            " seconds. Voice volume: " +
+            settingsDraft.volume +
+            " percent. Language: " +
+            settingsDraft.lang +
+            ".",
+        );
+      }
+      const hasUnsavedChanges = () => JSON.stringify(settingsDraft) != JSON.stringify(settings);
+
+      /** Commands available on the Options screen. Returns false if not understood. */
+      function interpretOptionsCommand(t) {
+        let m;
+        if (/\bsave\b/.test(t)) {
+          settings = { ...settingsDraft, contacts: [...settingsDraft.contacts] };
+          showScreen(screenBeforeOptions);
+          return say("Saved.");
+        }
+        if (/\bcancel\b/.test(t)) {
+          showScreen(screenBeforeOptions);
+          return say("Changes discarded.");
+        }
+        if (/\b(back|return|done|exit|leave)\b/.test(t)) {
+          if (hasUnsavedChanges()) {
+            pending = { t: "save" };
+            return say("Do you want to save your changes before leaving?");
+          }
+          showScreen(screenBeforeOptions);
+          return say("Going back.");
+        }
+        if ((m = t.match(/\b(?:remove|delete)\b.*\bcontact (.+)$/))) {
+          const i = settingsDraft.contacts.findIndex((c) => c.toLowerCase() == m[1]);
+          if (i < 0) return say("That contact is not in your list.");
+          settingsDraft.contacts.splice(i, 1);
+          render();
+          return say("Removed.");
+        }
+        if ((m = t.match(/\badd\b.*\bcontact (.+)$/))) {
+          settingsDraft.contacts.push(capitalize(m[1]));
+          render();
+          return say(capitalize(m[1]) + " added.");
+        }
+        if (/\b(interval|instructions?|reminders?)\b/.test(t)) {
+          const n = parseNumber(t);
+          if (!n) return say("How many seconds?");
+          settingsDraft.interval = n;
+          render();
+          return say("Instruction interval set to " + n + " seconds.");
+        }
+        if (/\b(volume|louder|quieter|softer)\b/.test(t)) {
+          const n = parseNumber(t);
+          if (/\bto\s+\d/.test(t) && n != null) return setVolume(n);
+          if (/\b(lower|decrease|reduce|down|quieter|softer)\b/.test(t))
+            return setVolume(settingsDraft.volume - (n || 10));
+          if (/\b(raise|increase|up|louder)\b/.test(t)) return setVolume(settingsDraft.volume + (n || 10));
+          if (n != null) return setVolume(n);
+          return say("What volume percentage?");
+        }
+        if ((m = t.match(/\blanguage (?:to )?(\w+)/))) {
+          settingsDraft.lang = capitalize(m[1]);
+          render();
+          return say("Language set to " + settingsDraft.lang + ". This prototype only speaks English.");
+        }
+        return false;
+      }
+      function setVolume(n) {
+        n = Math.max(0, Math.min(100, n));
+        settingsDraft.volume = n;
+        render();
+        say(
+          n == 0
+            ? "Warning: voice volume is now zero. You will not hear me."
+            : "Voice volume set to " + n + " percent.",
+        );
+      }
+      // =====================================================================
+      // 8. NAVIGATION (user confirms each step)
+      // =====================================================================
+      const remainingMinutes = () => pathMinutes(trip.route.path.slice(trip.i));
+
+      /** Begin walking a route: reset the session and announce the first step. */
+      function startRoute(r) {
+        clearTimeout(trip.timer);
+        trip.mode = "active";
+        trip.route = r;
+        trip.i = 0;
+        trip.pos = r.path[0];
+        trip.obs = false;
+        trip.obsAt = Math.max(0, Math.min(2, r.path.length - 3));
+        showScreen("nav");
+        say(
+          "Starting navigation. Please point your camera forward. After each step, press the button or say done.",
+        );
+        announceStep();
+      }
+
+      /** Build the spoken instruction for step i (turn direction + distance, stairs, elevator). */
+      function instructionForStep(i) {
+        const p = trip.route.path,
+          a = NODES[p[i]],
+          b = NODES[p[i + 1]],
+          e = EDGES[p[i] + "|" + p[i + 1]];
+        if (e.type == "stairs")
+          return (
+            "Stairs ahead. Take the stairs " +
+            (b.fl > a.fl ? "up" : "down") +
+            " to floor " +
+            b.fl +
+            ". Use the handrail."
+          );
+        if (e.type == "lift") return "Enter the elevator and ride to floor " + b.fl + ".";
+        const vx = b.x - a.x,
+          vy = b.y - a.y,
+          m = Math.round(Math.hypot(vx, vy) / 10);
+        let t = "";
+        const pe = i > 0 && EDGES[p[i - 1] + "|" + p[i]],
+          h = pe && pe.type == "walk" ? [a.x - NODES[p[i - 1]].x, a.y - NODES[p[i - 1]].y] : null;
+        if (h) {
+          const c = h[0] * vy - h[1] * vx,
+            d = h[0] * vx + h[1] * vy;
+          if (Math.abs(c) > Math.abs(d) * 0.5) t = c > 0 ? "Turn right. " : "Turn left. ";
+          else if (d < 0) t = "Turn around. ";
+        }
+        return (
+          t + "Walk forward " + m + " meters" + (b.id[0] == "r" ? " to the door of " + b.name : "") + "."
+        );
+      }
+
+      /** Announce the current step (and the demo obstacle, if one is due), then arm the reminder. */
+      function announceStep() {
+        clearTimeout(trip.timer);
+        trip.text = instructionForStep(trip.i);
+        if (trip.i == trip.obsAt) {
+          trip.obs = true;
+          say("Caution: obstacle ahead, a chair on your right. Move slightly left, then say avoided.");
+        }
+        say(trip.text);
+        render();
+        scheduleReminder();
+      }
+
+      /** Repeat the current instruction every `interval` seconds until the user continues. */
+      function scheduleReminder() {
+        clearTimeout(trip.timer);
+        trip.timer = setTimeout(() => {
+          if (trip.mode != "active" || collisionAlert) return scheduleReminder();
+          say("Reminder: " + (trip.obs ? "obstacle ahead. " : "") + trip.text);
+          scheduleReminder();
+        }, settings.interval * 1000);
+      }
+
+      /** User finished the current step: move to the next one, or arrive. */
+      function completeStep() {
+        if (trip.mode != "active") return;
+        if (trip.obs) return say("There is still an obstacle. Avoid it first, then say avoided.");
+        const p = trip.route.path;
+        trip.i++;
+        trip.pos = p[trip.i];
+        if (trip.i >= p.length - 1) return arriveAtDestination();
+        announceStep();
+      }
+      function clearObstacle() {
+        if (!trip.obs) return say("No obstacle right now.");
+        trip.obs = false;
+        say("Obstacle cleared. Continue when ready.");
+        render();
+      }
+
+      /** Destination reached: update location and ask whether to save the route. */
+      function arriveAtDestination() {
+        clearTimeout(trip.timer);
+        const p = trip.route.path;
+        currentNode = p[p.length - 1];
+        trip.mode = "arrived";
+        pending = { t: "rsave", from: p[0], to: currentNode, path: p };
+        render();
+        say("You have reached " + roomName(currentNode) + ". Would you like to save this route?");
+      }
+      function stopNavigation(quiet) {
+        clearTimeout(trip.timer);
+        if (trip.mode == "active") {
+          currentNode = trip.pos;
+          trip.mode = "idle";
+        }
+        if (quiet === true) return;
+        showScreen("nav");
+        say("Navigation stopped.");
+      }
+      function simObstacle() {
+        if (trip.mode != "active") return say("Start a route first, then press this to test an obstacle.");
+        trip.obs = true;
+        say("Caution: obstacle detected ahead. Stop and move to your left, then say avoided.");
+        render();
+      }
+      // =====================================================================
+      // 8b. COLLISION ALERT
+      // =====================================================================
+
+      /** Start the collision check: ask if the user is okay and count down 10 s before alerting contacts. */
+      function simCollision() {
+        clearInterval(collisionTimer);
+        collisionAlert = { s: "ask", left: 10 };
+        say("Collision detected. Are you okay? Say I am fine, or say help.");
+        collisionTimer = setInterval(() => {
+          collisionAlert.left--;
+          if (collisionAlert.left <= 0) sendEmergency();
+          else renderCollisionOverlay();
+        }, 1000);
+        renderCollisionOverlay();
+      }
+
+      /** Message the emergency contacts and show the confirmation. */
+      function sendEmergency() {
+        clearInterval(collisionTimer);
+        collisionAlert = { s: "sent" };
+        renderCollisionOverlay();
+        say(
+          "No problem, help is on the way. Emergency message sent to " +
+            settings.contacts.join(", ") +
+            " with your location.",
+        );
+      }
+      function dismissAL() {
+        clearInterval(collisionTimer);
+        collisionAlert = null;
+        renderCollisionOverlay();
+      }
+      function renderCollisionOverlay() {
+        const o = document.getElementById("ov");
+        if (!collisionAlert) {
+          o.style.display = "none";
+          return;
+        }
+        o.style.display = "flex";
+        o.innerHTML =
+          collisionAlert.s == "ask"
+            ? `<h2>⚠ Collision detected</h2><p>Are you okay?<br>Emergency message sends in <b>${collisionAlert.left}</b> s</p>${buttonHtml("i am fine", "I am okay")}${buttonHtml("help", "I need help")}`
+            : `<h2>🚨 Emergency message sent</h2><p>To: ${settings.contacts.join(", ")}<br>“Possible collision near ${NODES[trip.pos || currentNode].name}, floor ${NODES[trip.pos || currentNode].fl}. User did not confirm they are okay.”</p><button class="b" onclick="dismissAL()">Dismiss</button>`;
+      }
+      // =====================================================================
+      // 9. RENDERING - every screen is built as an HTML string
+      // =====================================================================
+
+      /** Big tappable button. Tapping it sends `command` as if the user had said it. */
+      function buttonHtml(command, label, style = "") {
+        return `<button class="b ${style}" onclick="handleCommand(this.dataset.c)" data-c="${command}">${label}</button>`;
+      }
+
+      /** Grid of room buttons (every room except the one the user is standing in). */
+      function roomGrid() {
+        const buttons = ROOMS.filter((room) => room.id !== currentNode)
+          .map((room) => {
+            const number = room.id.slice(1);
+            return buttonHtml(
+              "create a route to " + number,
+              `${number} <span class="mu">· floor ${room.fl}</span>`,
+            );
+          })
+          .join("");
+        return `<div class="mu">Available rooms</div><div class="grid">${buttons}</div>`;
+      }
+
+      /** SVG floor plan for the user's floor: corridors, rooms, highlighted route, user dot. */
+      function mapSvg() {
+        const route = trip.route || trip.routes[0];
+        const user = NODES[trip.pos || currentNode];
+        const destination = route ? route.path[route.path.length - 1] : null;
+
+        // Edges ("a|b" keys) that belong to the highlighted route
+        const routeEdges = new Set();
+        if (route) route.path.slice(1).forEach((node, i) => routeEdges.add(route.path[i] + "|" + node));
+
+        let svg = `<svg viewBox="0 0 360 170" role="img" aria-label="Floor ${user.fl} map">`;
+        svg += `<text x="8" y="16" font-size="12" fill="var(--mu)">Floor ${user.fl}</text>`;
+
+        // Corridors and connectors: draw each edge once, only if both ends are on this floor
+        for (const key of Object.keys(EDGES)) {
+          const [a, b] = key.split("|");
+          if (a > b || NODES[a].fl !== user.fl || NODES[b].fl !== user.fl) continue;
+          const onRoute = routeEdges.has(key) || routeEdges.has(b + "|" + a);
+          svg += `<line x1="${NODES[a].x}" y1="${NODES[a].y}" x2="${NODES[b].x}" y2="${NODES[b].y}"
+      stroke="${onRoute ? "var(--ac)" : "var(--bd)"}" stroke-width="${onRoute ? 5 : 3}" stroke-linecap="round"/>`;
+        }
+
+        // Rooms, stairs and elevators (corridor nodes are invisible junctions)
+        for (const n of Object.values(NODES)) {
+          if (n.fl !== user.fl || n.name === "Corridor") continue;
+          const isRoom = n.id[0] === "r";
+          svg += `<circle cx="${n.x}" cy="${n.y}" r="${isRoom ? 13 : 9}" fill="var(--sf)" stroke="var(--tx)" stroke-width="${n.id === destination ? 3 : 1}"/>`;
+          svg += `<text x="${n.x}" y="${n.y + (isRoom ? 4 : 24)}" font-size="10" text-anchor="middle" fill="var(--tx)">${isRoom ? n.id.slice(1) : n.name}</text>`;
+        }
+
+        // The user
+        svg += `<circle cx="${user.x}" cy="${user.y}" r="7" fill="var(--wr)"/>`;
+        return svg + "</svg>";
+      }
+
+      function renderMenu() {
+        return `<h2>Main menu</h2>
+    <p class="mu">Current location: ${roomName(currentNode)}</p>
+    ${buttonHtml("start navigation", "Start navigation", "p")}
+    ${buttonHtml("saved routes", `Saved routes (${saved.length})`)}
+    ${buttonHtml("options", "Options")}
+    ${roomGrid()}`;
+      }
+
+      /** Navigation screen: content depends on trip.mode (idle | choose | active | arrived). */
+      function renderNavigation() {
+        const destination = trip.route ? NODES[trip.route.path[trip.route.path.length - 1]].name : "";
+        const titles = { active: "Navigating to " + destination, arrived: "Arrived at " + destination };
+        let html = `<h2>${titles[trip.mode] || "Create a route"}</h2>${mapSvg()}`;
+
+        if (trip.mode === "idle") {
+          html += `<p class="mu">Pick a room or say “Create a route to room 201”.</p>${roomGrid()}`;
+        }
+        if (trip.mode === "choose") {
+          html += trip.routes
+            .map((r, i) =>
+              buttonHtml("use " + r.name + " route", `Use ${r.name} route · ${r.min} min`, i ? "" : "p"),
+            )
+            .join("");
+          html += roomGrid();
+        }
+        if (trip.mode === "active") html += renderActiveStep();
+        if (trip.mode === "arrived") {
+          html += `<p>Save this route?</p>${buttonHtml("yes", "Yes, save", "p")}${buttonHtml("no", "No")}`;
+        }
+        if (trip.mode !== "active") html += buttonHtml("go back", "Back to menu");
+        return html;
+      }
+
+      /** The "walk this step, then press the button" panel shown during navigation. */
+      function renderActiveStep() {
+        const totalSteps = trip.route.path.length - 1;
+        const minutesLeft = Math.max(1, Math.round(remainingMinutes()));
+
+        let html = `<div class="card"><span class="mu">Step ${trip.i + 1} of ${totalSteps} · about ${minutesLeft} min left</span><big>${trip.text}</big></div>`;
+        if (trip.obs) {
+          html += `<div class="card w"><big>⚠ Obstacle ahead</big>${buttonHtml("avoided", "I avoided the obstacle", "w")}</div>`;
+        }
+        // The main button stays disabled until any obstacle has been dealt with
+        html += `<button class="b p" data-c="next step" onclick="handleCommand(this.dataset.c)" ${trip.obs ? "disabled" : ""}>✔ I followed this step</button>`;
+        html += buttonHtml("repeat", "Repeat instruction");
+        html += buttonHtml("stop", "Stop navigation", "w");
+        html += buttonHtml("help", "Help / I am lost", "w");
+        html += `<p class="mu">Pressing the button simulates walking the step. THEIA repeats the instruction every ${settings.interval} s until you continue.</p>`;
+        return html;
+      }
+
+      function renderSavedRoutes() {
+        let html = "<h2>Saved routes</h2>";
+        if (!saved.length) html += '<p class="mu">None yet. Complete a route and choose to save it.</p>';
+        saved.forEach((route, i) => {
+          const n = i + 1;
+          html += `<div class="row"><span>#${n} ${roomName(route.from)} → ${roomName(route.to)}</span></div>`;
+          html +=
+            buttonHtml("use route #" + n, "Use route #" + n) +
+            buttonHtml("delete route #" + n, "Delete route #" + n, "w");
+        });
+        return html + buttonHtml("go back", "Back");
+      }
+
+      /** Options screen shows the *settingsDraft* settings; they only apply once saved. */
+      function renderOptions() {
+        const row = (label, value) => `<div class="row"><span>${label}</span><b>${value}</b></div>`;
+        return `<h2>Options</h2>
+    ${row("Emergency contacts", settingsDraft.contacts.join(", "))}
+    ${row("Instruction interval", settingsDraft.interval + " s")}
+    ${row("Voice volume", settingsDraft.volume + "%")}
+    ${row("Language", settingsDraft.lang)}
+    <p class="mu">${hasUnsavedChanges() ? "Unsaved changes. " : ""}Try: “Change instruction interval to 40 seconds”, “Add emergency contact Alex”, “Lower voice volume by 20”.</p>
+    ${buttonHtml("save", "Save", "p")}${buttonHtml("go back", "Go back")}`;
+      }
+
+      const SCREEN_TITLES = {
+        menu: "Main menu",
+        nav: "Navigation",
+        saved: "Saved routes",
+        options: "Options",
+      };
+      const SCREEN_RENDERERS = {
+        menu: renderMenu,
+        nav: renderNavigation,
+        saved: renderSavedRoutes,
+        options: renderOptions,
+      };
+
+      /** Redraw the current screen. Call this after any state change. */
+      function render() {
+        document.getElementById("sn").textContent = SCREEN_TITLES[screen];
+        document.getElementById("screen").innerHTML = SCREEN_RENDERERS[screen]();
+      }
+
+      // =====================================================================
+      // 10. START-UP
+      // =====================================================================
+      render();
+      setMic();
+      logLine("app", "Tap anywhere once to enable voice. Then just talk: THEIA listens continuously.");
+    </script>
+  </body>
+</html>
